@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Talent Match AI",
-  description: "Encuentra tu próximo trabajo remoto con IA.",
+  title: "Talent Radar",
+  description: "Descubre tu próximo trabajo remoto con nuestro radar impulsado por IA.",
 };
 
 export default function RootLayout({ children }: React.PropsWithChildren) {

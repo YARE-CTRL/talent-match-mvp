@@ -63,8 +63,8 @@ export default function Home() {
     <div className={styles.container}>
       <main className={styles.main}>
         <div className={styles.hero}>
-          <h1 className={styles.title}>Talent Match <span className={styles.highlight}>AI</span></h1>
-          <p className={styles.subtitle}>Sube tu CV en PDF y descubre las mejores vacantes remotas que hacen match con tu perfil real.</p>
+          <h1 className={styles.title}>Talent <span className={styles.highlight}>Radar</span></h1>
+          <p className={styles.subtitle}>Sube tu CV en PDF y descubre las mejores vacantes remotas en nuestro radar.</p>
         </div>
 
         {jobMatches ? (
@@ -102,7 +102,7 @@ export default function Home() {
               <button 
                 className={styles.uploadButton} 
                 onClick={resetState} 
-                style={{ background: 'transparent', border: '1px solid #3b82f6', color: '#3b82f6' }}
+                style={{ background: 'transparent', border: '1px solid #0ea5e9', color: '#0ea5e9' }}
               >
                 Cancelar y subir otro CV
               </button>

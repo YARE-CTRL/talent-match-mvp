@@ -40,7 +40,7 @@ export function Navbar() {
       zIndex: 50
     }}>
       <Link href="/" style={{ color: 'white', fontWeight: 'bold', fontSize: '1.2rem', textDecoration: 'none' }}>
-        Talent Match
+        Talent Radar
       </Link>
       
       <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
@@ -60,7 +60,7 @@ export function Navbar() {
           <Link 
             href="/login" 
             style={{ 
-              background: '#3b82f6', 
+              background: '#0ea5e9', 
               color: 'white', 
               padding: '0.5rem 1rem', 
               borderRadius: '6px', 

@@ -35,7 +35,7 @@
 }
 
 .activeTab {
-  background: #3b82f6;
+  background: #0ea5e9;
   color: white;
   border-color: #2563eb;
   box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
@@ -159,7 +159,7 @@
   background: rgba(0, 0, 0, 0.2);
   padding: 1rem;
   border-radius: 8px;
-  border-left: 3px solid #3b82f6;
+  border-left: 3px solid #0ea5e9;
   flex-grow: 1;
 }
 
@@ -180,7 +180,7 @@
 }
 
 .applyButton {
-  background: #3b82f6;
+  background: #0ea5e9;
   color: white;
   padding: 0.5rem 1rem;
   border-radius: 8px;

@@ -12,7 +12,7 @@ export default function NewJobPage() {
       justifyContent: 'center',
       alignItems: 'center',
       padding: '2rem',
-      background: 'radial-gradient(circle at top left, #3b82f6 0%, transparent 40%), radial-gradient(circle at bottom right, #8b5cf6 0%, transparent 40%)',
+      background: 'radial-gradient(circle at top left, #0ea5e9 0%, transparent 40%), radial-gradient(circle at bottom right, #8b5cf6 0%, transparent 40%)',
       backgroundColor: '#0f172a'
     }}>
       <JobVacancyForm />

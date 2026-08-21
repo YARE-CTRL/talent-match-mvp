@@ -58,7 +58,7 @@
 
 .input:focus, .select:focus, .textarea:focus {
   outline: none;
-  border-color: #3b82f6;
+  border-color: #0ea5e9;
   background: rgba(15, 23, 42, 0.8);
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
@@ -113,7 +113,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
   color: white;
   border: none;
   padding: 1rem;

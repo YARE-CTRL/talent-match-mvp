@@ -31,7 +31,7 @@ export default async function DashboardPage() {
     <div className={styles.container}>
       <main className={styles.main}>
         <h1 className={styles.title}>Mi Dashboard</h1>
-        <p className={styles.subtitle}>Historial de tus currículums analizados por Talent Match AI.</p>
+        <p className={styles.subtitle}>Historial de tus currículums analizados por Talent Radar.</p>
 
         {!resumes || resumes.length === 0 ? (
           <div className={styles.empty}>
@@ -48,7 +48,7 @@ export default async function DashboardPage() {
                   <div>
                     <div className={styles.cardHeader}>
                       <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                        <FileText size={20} color="#3b82f6" />
+                        <FileText size={20} color="#06b6d4" />
                         <span className={styles.filename}>{resume.original_filename}</span>
                       </div>
                       {resume.created_at && (
