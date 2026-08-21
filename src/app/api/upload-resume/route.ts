@@ -1,8 +1,7 @@
 import { createClient } from '@/utils/supabase/server'
 import { NextResponse } from 'next/server'
 import { GoogleGenAI } from '@google/genai'
-// Fix for Vercel Turbopack ESM resolution
-const pdfParse = require('pdf-parse')
+import { extractText } from 'unpdf'
 
 // Initialize Gemini Client
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
@@ -71,9 +70,9 @@ export async function POST(request: Request) {
     let rawText = ''
     try {
       const arrayBuffer = await file.arrayBuffer()
-      const buffer = Buffer.from(arrayBuffer)
-      const pdfData = await pdfParse(buffer)
-      rawText = pdfData.text
+      const uint8Array = new Uint8Array(arrayBuffer)
+      const { text } = await extractText(uint8Array)
+      rawText = Array.isArray(text) ? text.join('\n') : text
     } catch (parseErr) {
       console.error('PDF Parse Error:', parseErr)
       // We can still proceed, but we'll mark the parse as failed

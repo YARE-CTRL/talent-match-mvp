@@ -11,7 +11,7 @@ const jobSchema = z.object({
   title: z.string().min(5, 'El título debe tener al menos 5 caracteres'),
   description: z.string().min(20, 'La descripción debe tener al menos 20 caracteres'),
   application_url: z.string().url('Debe ser una URL válida'),
-  workplace_type: z.enum(['remote', 'hybrid', 'on_site', 'unspecified']).default('remote'),
+  workplace_type: z.enum(['remote', 'hybrid', 'on_site', 'unspecified']),
   employer_name: z.string().min(2, 'El nombre de la empresa es obligatorio'),
 })
 
