@@ -46,7 +46,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Failed to upload to storage' }, { status: 500 })
     }
 
-    // 3. Insert record into resumes table
+    // 3. Unset any existing primary resumes for this user
+    await supabase
+      .from('resumes')
+      .update({ is_primary: false })
+      .eq('user_id', userId)
+      .eq('is_primary', true)
+
+    // 4. Insert record into resumes table
     const { data: resumeData, error: dbError } = await supabase
       .from('resumes')
       .insert({
@@ -67,7 +74,7 @@ export async function POST(request: Request) {
 
     // --- MILESTONE 3: AI PROCESSING ---
 
-    // 4. Extract Text from PDF
+    // 5. Extract Text from PDF
     let rawText = ''
     try {
       const arrayBuffer = await file.arrayBuffer()
@@ -81,7 +88,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true, data: resumeData, ai_status: 'failed_pdf_extraction' })
     }
 
-    // 5. Ask Gemini to structure the data
+    // 6. Ask Gemini to structure the data
     let structuredData = {}
     let parseError = null
     
