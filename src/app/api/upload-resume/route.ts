@@ -1,4 +1,5 @@
 import { createClient } from '@/utils/supabase/server'
+import { createAdminClient } from '@/utils/supabase/admin'
 import { NextResponse } from 'next/server'
 import { GoogleGenAI } from '@google/genai'
 import { extractText } from 'unpdf'
@@ -76,7 +77,7 @@ export async function POST(request: Request) {
     } catch (parseErr) {
       console.error('PDF Parse Error:', parseErr)
       // We can still proceed, but we'll mark the parse as failed
-      await saveParseRecord(supabase, resumeData.id, 'pdf-parse-1.0', '', {}, 'Failed to extract text from PDF')
+      await saveParseRecord(resumeData.id, 'pdf-parse-1.0', '', {}, 'Failed to extract text from PDF')
       return NextResponse.json({ success: true, data: resumeData, ai_status: 'failed_pdf_extraction' })
     }
 
@@ -145,7 +146,6 @@ export async function POST(request: Request) {
 
     // 6. Save the structured data into resume_parses
     await saveParseRecord(
-      supabase, 
       resumeData.id, 
       'gemini-3.6-flash', 
       rawText, 
@@ -166,8 +166,9 @@ export async function POST(request: Request) {
 }
 
 // Helper to save to resume_parses
-async function saveParseRecord(supabase: any, resumeId: string, version: string, text: string, data: any, error: string | null) {
-  const { error: insertError } = await supabase
+async function saveParseRecord(resumeId: string, version: string, text: string, data: any, error: string | null) {
+  const adminClient = createAdminClient()
+  const { error: insertError } = await adminClient
     .from('resume_parses')
     .insert({
       resume_id: resumeId,
