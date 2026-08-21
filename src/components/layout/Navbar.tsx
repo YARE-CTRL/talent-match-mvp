@@ -40,7 +40,7 @@ export function Navbar() {
       zIndex: 50
     }}>
       <Link href="/" style={{ color: 'white', fontWeight: 'bold', fontSize: '1.2rem', textDecoration: 'none' }}>
-        Talent Radar
+        LumiJob
       </Link>
       
       <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>

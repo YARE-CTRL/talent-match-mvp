@@ -31,7 +31,7 @@ export default async function DashboardPage() {
     <div className={styles.container}>
       <main className={styles.main}>
         <h1 className={styles.title}>Mi Dashboard</h1>
-        <p className={styles.subtitle}>Historial de tus currículums analizados por Talent Radar.</p>
+        <p className={styles.subtitle}>Historial de tus currículums analizados e iluminados por LumiJob.</p>
 
         {!resumes || resumes.length === 0 ? (
           <div className={styles.empty}>

@@ -7,10 +7,10 @@ export default function LoginPage() {
       <main className={styles.main}>
         <div className={styles.hero} style={{ marginBottom: '2rem' }}>
           <h1 className={styles.title}>
-            Bienvenido a Talent <span className={styles.highlight}>Radar</span>
+            Bienvenido a Lumi<span className={styles.highlight}>Job</span>
           </h1>
           <p className={styles.subtitle}>
-            Inicia sesión para guardar tus CVs y mantener el historial en tu radar.
+            Inicia sesión para guardar tus CVs e iluminar tu camino laboral.
           </p>
         </div>
         

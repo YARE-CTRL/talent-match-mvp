@@ -63,8 +63,8 @@ export default function Home() {
     <div className={styles.container}>
       <main className={styles.main}>
         <div className={styles.hero}>
-          <h1 className={styles.title}>Talent <span className={styles.highlight}>Radar</span></h1>
-          <p className={styles.subtitle}>Sube tu CV en PDF y descubre las mejores vacantes remotas en nuestro radar.</p>
+          <h1 className={styles.title}>Lumi<span className={styles.highlight}>Job</span></h1>
+          <p className={styles.subtitle}>Sube tu CV en PDF y deja que la IA ilumine tus mejores oportunidades de trabajo remoto.</p>
         </div>
 
         {jobMatches ? (
