@@ -1,7 +1,8 @@
 import { createClient } from '@/utils/supabase/server'
 import { NextResponse } from 'next/server'
 import { GoogleGenAI } from '@google/genai'
-import pdfParse from 'pdf-parse'
+// Fix for Vercel Turbopack ESM resolution
+const pdfParse = require('pdf-parse')
 
 // Initialize Gemini Client
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
