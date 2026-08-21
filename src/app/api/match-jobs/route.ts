@@ -30,38 +30,62 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Análisis de CV no encontrado' }, { status: 404 })
     }
 
-    // 3. Fetch Active Jobs
-    const { data: jobs, error: jobsError } = await adminClient
-      .from('jobs')
-      .select(`
-        id, 
-        title, 
-        description, 
-        workplace_type, 
-        application_url,
-        employers ( display_name )
-      `)
-      .eq('status', 'active') as any;
+    // 3. Extract Search Query from Candidate Profile
+    const sd = parseData.structured_data;
+    const primaryRole = sd.experiences && sd.experiences.length > 0 
+      ? sd.experiences[0].role 
+      : (sd.skills && sd.skills.length > 0 ? sd.skills[0] : 'Developer');
+    
+    const searchQuery = `${primaryRole} remote`.trim();
 
-    if (jobsError || !jobs || jobs.length === 0) {
+    // 4. Fetch Active Jobs from JSearch (Google Jobs)
+    if (!process.env.RAPIDAPI_KEY) {
+      return NextResponse.json({ error: 'Falta configurar RAPIDAPI_KEY en .env.local' }, { status: 500 })
+    }
+
+    const jsearchUrl = new URL('https://jsearch.p.rapidapi.com/search');
+    jsearchUrl.searchParams.append('query', searchQuery);
+    jsearchUrl.searchParams.append('page', '1');
+    jsearchUrl.searchParams.append('num_pages', '1');
+
+    const jsearchResponse = await fetch(jsearchUrl.toString(), {
+      method: 'GET',
+      headers: {
+        'x-rapidapi-key': process.env.RAPIDAPI_KEY,
+        'x-rapidapi-host': 'jsearch.p.rapidapi.com'
+      }
+    });
+
+    if (!jsearchResponse.ok) {
+      console.error('JSearch API Error:', await jsearchResponse.text());
+      return NextResponse.json({ error: 'Error al buscar vacantes externas' }, { status: 502 })
+    }
+
+    const jsearchData = await jsearchResponse.json();
+    const externalJobs = jsearchData.data || [];
+
+    if (externalJobs.length === 0) {
       return NextResponse.json({ success: true, matches: [] })
     }
 
-    // 4. Construct Prompt
+    // Limit to top 10 jobs to save Gemini tokens and processing time
+    const topJobs = externalJobs.slice(0, 10);
+
+    // 5. Construct Prompt
     const prompt = `
       Eres un avanzado motor de inteligencia artificial de reclutamiento para la plataforma Talent Match.
-      Tu tarea es evaluar el CV de un candidato contra una lista de vacantes activas y devolver un JSON estricto con los resultados.
+      Tu tarea es evaluar el CV de un candidato contra una lista de vacantes activas extraídas de internet y devolver un JSON estricto con los resultados.
 
       Perfil del candidato (JSON):
       ${JSON.stringify(parseData.structured_data)}
 
       Vacantes Disponibles (JSON):
-      ${JSON.stringify(jobs.map((j: any) => ({
-        id: j.id,
-        title: j.title,
-        employer: j.employers?.display_name,
-        description: j.description,
-        workplace_type: j.workplace_type
+      ${JSON.stringify(topJobs.map((j: any) => ({
+        id: j.job_id,
+        title: j.job_title,
+        employer: j.employer_name,
+        description: j.job_description,
+        workplace_type: j.job_is_remote ? 'remote' : 'on_site'
       })))}
 
       INSTRUCCIONES:
@@ -79,7 +103,7 @@ export async function POST(request: Request) {
       NO uses bloques de código Markdown (\`\`\`json). NO agregues saludos ni texto adicional. Solo el arreglo JSON crudo.
     `
 
-    // 5. Ask Gemini
+    // 6. Ask Gemini
     let responseText = '[]'
     let retries = 3
     
@@ -108,12 +132,12 @@ export async function POST(request: Request) {
 
     const aiMatches = JSON.parse(responseText)
 
-    // 6. Save Match Run
+    // 7. Save Match Run (We only save the run, not the individual jobs since they are external and ephemeral)
     const { data: matchRun, error: matchRunError } = await adminClient
       .from('match_runs')
       .insert({
         resume_parse_id: resumeParseId,
-        matching_version: 'gemini-3.6-flash',
+        matching_version: 'gemini-3.6-flash+jsearch',
         status: 'matched',
         completed_at: new Date().toISOString()
       })
@@ -124,36 +148,25 @@ export async function POST(request: Request) {
       console.error('Error saving match run:', matchRunError)
     }
 
-    if (matchRun && aiMatches.length > 0) {
-      // 7. Save Job Matches
-      const jobMatchesToInsert = aiMatches.map((match: any) => ({
-        match_run_id: matchRun.id,
-        job_id: match.job_id,
-        overall_score: match.overall_score,
-        summary: match.summary
-      }))
-      
-      const { error: matchesError } = await adminClient
-        .from('job_matches')
-        .insert(jobMatchesToInsert)
-        
-      if (matchesError) {
-        console.error('Error saving job matches:', matchesError)
-      }
-    }
-
-    // Merge API matches with actual job data so frontend can render them immediately
+    // Merge API matches with actual external job data so frontend can render them immediately
     const fullMatches = aiMatches.map((match: any) => {
-      const jobData = jobs.find((j: any) => j.id === match.job_id)
+      const jobData = topJobs.find((j: any) => j.job_id === match.job_id)
       return {
         ...match,
-        job: jobData
+        job: {
+          id: jobData?.job_id,
+          title: jobData?.job_title,
+          description: jobData?.job_description?.substring(0, 200) + '...',
+          workplace_type: jobData?.job_is_remote ? 'remote' : 'on_site',
+          application_url: jobData?.job_apply_link,
+          employers: { display_name: jobData?.employer_name }
+        }
       }
     }).sort((a: any, b: any) => b.overall_score - a.overall_score)
 
     return NextResponse.json({ success: true, matches: fullMatches })
   } catch (error) {
     console.error('Match Error:', error)
-    return NextResponse.json({ error: 'Error procesando los matches' }, { status: 500 })
+    return NextResponse.json({ error: 'Error procesando los matches externos' }, { status: 500 })
   }
 }
