@@ -38,31 +38,22 @@ export async function POST(request: Request) {
     
     const searchQuery = `${primaryRole} remote`.trim();
 
-    // 4. Fetch Active Jobs from JSearch (Google Jobs)
-    if (!process.env.RAPIDAPI_KEY) {
-      return NextResponse.json({ error: 'Falta configurar RAPIDAPI_KEY en .env.local' }, { status: 500 })
-    }
+    // 4. Fetch Active Jobs from Remotive (Free, No Auth)
+    const remotiveUrl = new URL('https://remotive.com/api/remote-jobs');
+    remotiveUrl.searchParams.append('search', searchQuery);
+    remotiveUrl.searchParams.append('limit', '20');
 
-    const jsearchUrl = new URL('https://jsearch.p.rapidapi.com/search');
-    jsearchUrl.searchParams.append('query', searchQuery);
-    jsearchUrl.searchParams.append('page', '1');
-    jsearchUrl.searchParams.append('num_pages', '1');
-
-    const jsearchResponse = await fetch(jsearchUrl.toString(), {
-      method: 'GET',
-      headers: {
-        'x-rapidapi-key': process.env.RAPIDAPI_KEY,
-        'x-rapidapi-host': 'jsearch.p.rapidapi.com'
-      }
+    const remotiveResponse = await fetch(remotiveUrl.toString(), {
+      method: 'GET'
     });
 
-    if (!jsearchResponse.ok) {
-      console.error('JSearch API Error:', await jsearchResponse.text());
+    if (!remotiveResponse.ok) {
+      console.error('Remotive API Error:', await remotiveResponse.text());
       return NextResponse.json({ error: 'Error al buscar vacantes externas' }, { status: 502 })
     }
 
-    const jsearchData = await jsearchResponse.json();
-    const externalJobs = jsearchData.data || [];
+    const remotiveData = await remotiveResponse.json();
+    const externalJobs = remotiveData.jobs || [];
 
     if (externalJobs.length === 0) {
       return NextResponse.json({ success: true, matches: [] })
@@ -81,11 +72,11 @@ export async function POST(request: Request) {
 
       Vacantes Disponibles (JSON):
       ${JSON.stringify(topJobs.map((j: any) => ({
-        id: j.job_id,
-        title: j.job_title,
-        employer: j.employer_name,
-        description: j.job_description,
-        workplace_type: j.job_is_remote ? 'remote' : 'on_site'
+        id: j.id,
+        title: j.title,
+        employer: j.company_name,
+        description: j.description ? j.description.replace(/<[^>]*>?/gm, '').substring(0, 1000) : '',
+        workplace_type: j.candidate_required_location || 'remote'
       })))}
 
       INSTRUCCIONES:
@@ -137,7 +128,7 @@ export async function POST(request: Request) {
       .from('match_runs')
       .insert({
         resume_parse_id: resumeParseId,
-        matching_version: 'gemini-3.6-flash+jsearch',
+        matching_version: 'gemini-3.6-flash+remotive',
         status: 'matched',
         completed_at: new Date().toISOString()
       })
@@ -150,16 +141,16 @@ export async function POST(request: Request) {
 
     // Merge API matches with actual external job data so frontend can render them immediately
     const fullMatches = aiMatches.map((match: any) => {
-      const jobData = topJobs.find((j: any) => j.job_id === match.job_id)
+      const jobData = topJobs.find((j: any) => j.id == match.job_id) // loose equality in case id is numeric vs string
       return {
         ...match,
         job: {
-          id: jobData?.job_id,
-          title: jobData?.job_title,
-          description: jobData?.job_description?.substring(0, 200) + '...',
-          workplace_type: jobData?.job_is_remote ? 'remote' : 'on_site',
-          application_url: jobData?.job_apply_link,
-          employers: { display_name: jobData?.employer_name }
+          id: jobData?.id,
+          title: jobData?.title,
+          description: jobData?.description?.replace(/<[^>]*>?/gm, '').substring(0, 200) + '...',
+          workplace_type: 'remote', // Remotive is all remote
+          application_url: jobData?.url,
+          employers: { display_name: jobData?.company_name }
         }
       }
     }).sort((a: any, b: any) => b.overall_score - a.overall_score)
