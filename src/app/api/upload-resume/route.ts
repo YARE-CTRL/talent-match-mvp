@@ -86,27 +86,48 @@ export async function POST(request: Request) {
     
     try {
       const prompt = `
-        You are an expert HR recruiter AI. 
-        I am going to provide you with the raw text extracted from a candidate's resume.
-        I need you to extract the key information and structure it perfectly as JSON.
-        
-        The JSON must follow this exact structure, do not add markdown or backticks, just output pure valid JSON:
+        Eres un analista experto de Recursos Humanos y un sistema de inteligencia artificial especializado en la extracción profunda de datos de currículums (CVs) para Talent Match.
+
+        Tu objetivo es analizar el texto crudo del CV de un candidato y convertirlo en un objeto JSON perfectamente estructurado, limpio y listo para ser almacenado en una base de datos relacional. 
+        Sigue ESTRICTAMENTE estas reglas para asegurar precisión y optimizar el procesamiento:
+
+        1. IDIOMA Y TONO: Redacta el resumen y las descripciones en Español profesional. Mantén los términos técnicos en su idioma original (ej. "Machine Learning", "Frontend").
+        2. NORMALIZACIÓN DE HABILIDADES: Extrae exhaustivamente todas las habilidades técnicas (lenguajes, frameworks, herramientas) y habilidades blandas clave. Unifica nombres (ej. usa "React" en lugar de "React.js", usa "Node.js" en lugar de "Node"). No inventes habilidades.
+        3. CÁLCULO DE EXPERIENCIA: Para cada rol, estima rigurosamente la duración en años usando números decimales (ej. 1.5 para un año y medio). Si dice "Presente" o "Actual", calcula hasta la fecha de hoy.
+        4. NIVELES DE IDIOMAS: Si se mencionan idiomas, normaliza su nivel a: "Básico", "Intermedio", "Avanzado", "Fluido" o "Nativo". Si se usa el marco europeo (B1, C2), úsalo. Si no se especifica, usa "No especificado".
+        5. RESTRICCIÓN DE SALIDA: Tu respuesta DEBE ser ÚNICA y EXCLUSIVAMENTE un JSON válido. NO uses bloques de código Markdown. NO agregues saludos, notas, ni texto adicional. Solo el objeto JSON crudo.
+
+        Estructura EXACTA y OBLIGATORIA del JSON esperado:
         {
-          "summary": "A 2-sentence summary of the candidate's profile",
-          "skills": ["skill1", "skill2", "skill3"],
-          "languages": [{"language": "English", "proficiency": "Fluent"}],
-          "experiences": [{"role": "Job Title", "employer": "Company Name", "duration_years": 2.5}],
-          "educations": [{"degree": "Degree Name", "institution": "University Name"}]
+          "summary": "Resumen ejecutivo de alto impacto (máximo 3 oraciones) destacando el nivel de seniority, especialidad principal y mayor logro o enfoque del candidato.",
+          "skills": ["Habilidad1", "Habilidad2", "Habilidad3"],
+          "languages": [
+            { "language": "Nombre del Idioma", "proficiency": "Nivel" }
+          ],
+          "experiences": [
+            {
+              "role": "Título del Puesto",
+              "employer": "Nombre de la Empresa",
+              "duration_years": 2.5,
+              "description": "Resumen de 1-2 oraciones de sus responsabilidades o logros clave."
+            }
+          ],
+          "educations": [
+            {
+              "degree": "Título Obtenido (ej. Ingeniería en Sistemas)",
+              "institution": "Nombre de la Universidad o Institución"
+            }
+          ]
         }
 
-        Resume Text:
+        Texto en crudo extraído del CV:
         """
-        ${rawText.substring(0, 30000)} // Limit text to avoid token limits
+        ${rawText.substring(0, 30000)}
         """
       `
 
       const response = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.6-flash',
         contents: prompt,
         config: {
           responseMimeType: 'application/json',
@@ -126,7 +147,7 @@ export async function POST(request: Request) {
     await saveParseRecord(
       supabase, 
       resumeData.id, 
-      'gemini-2.5-flash', 
+      'gemini-3.6-flash', 
       rawText, 
       structuredData, 
       parseError
