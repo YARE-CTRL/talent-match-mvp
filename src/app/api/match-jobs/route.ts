@@ -81,14 +81,20 @@ export async function POST(request: Request) {
 
       INSTRUCCIONES:
       1. Evalúa qué tan bien encaja el perfil del candidato en CADA UNA de las vacantes.
-      2. Para cada vacante, calcula un puntaje de compatibilidad "overall_score" entre 0 y 100 (usa números decimales si quieres).
-      3. Escribe un "summary" de máximo 2 oraciones justificando clara y directamente al candidato por qué hace buen match o qué habilidades le faltan. Redáctalo en Español.
-      4. Devuelve ÚNICAMENTE un arreglo JSON válido con este formato exacto:
+      2. Asigna un "geographic_tier" a cada vacante comparando la ubicación del candidato con la ubicación permitida de la vacante ("workplace_type" que suele tener países o "Worldwide").
+         - Usa "local" si la vacante es específica de su país.
+         - Usa "regional" si es de su continente (ej. LATAM, Americas) pero no exclusiva de su país.
+         - Usa "global" si es "Worldwide", "Anywhere", o a nivel internacional.
+      3. DESCARTA (no las incluyas en la respuesta) las vacantes para las cuales el candidato NO es elegible por ubicación (ej. si es de Colombia y la vacante dice "USA Only" o "UK").
+      4. Calcula un puntaje de compatibilidad "overall_score" entre 0 y 100 para las vacantes elegibles.
+      5. Escribe un "summary" de máximo 2 oraciones justificando por qué hace buen match. En Español.
+      6. Devuelve ÚNICAMENTE un arreglo JSON válido con este formato exacto:
       [
         {
           "job_id": "el-id-de-la-vacante",
           "overall_score": 85.5,
-          "summary": "Tu perfil hace un gran match porque dominas React y Node.js, habilidades clave para esta empresa."
+          "geographic_tier": "local",
+          "summary": "Tu perfil hace un gran match porque dominas React y la vacante admite candidatos de tu región."
         }
       ]
       NO uses bloques de código Markdown (\`\`\`json). NO agregues saludos ni texto adicional. Solo el arreglo JSON crudo.

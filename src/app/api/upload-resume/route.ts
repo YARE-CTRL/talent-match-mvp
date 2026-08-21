@@ -108,6 +108,8 @@ export async function POST(request: Request) {
         Estructura EXACTA y OBLIGATORIA del JSON esperado:
         {
           "summary": "Resumen ejecutivo de alto impacto (máximo 3 oraciones) destacando el nivel de seniority, especialidad principal y mayor logro o enfoque del candidato.",
+          "country": "País de residencia u origen deducido de su información de contacto o educación (ej. 'Colombia', 'España'). Si no se especifica, pon 'No especificado'.",
+          "continent": "Continente correspondiente a su país (ej. 'South America', 'Europe'). Si no se especifica, pon 'No especificado'.",
           "skills": ["Habilidad1", "Habilidad2", "Habilidad3"],
           "languages": [
             { "language": "Nombre del Idioma", "proficiency": "Nivel" }
