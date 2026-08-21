@@ -4,12 +4,16 @@ import { useState, useEffect } from 'react'
 import styles from './page.module.css'
 import { createClient } from '@/utils/supabase/client'
 import { ParsedResumeView } from '@/components/resume/ParsedResumeView'
+import { JobMatchesView, Match } from '@/components/matches/JobMatchesView'
 
 export default function Home() {
   const [file, setFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
   const [message, setMessage] = useState('')
   const [parsedData, setParsedData] = useState<any>(null)
+  const [resumeParseId, setResumeParseId] = useState<string | null>(null)
+  const [isMatching, setIsMatching] = useState(false)
+  const [jobMatches, setJobMatches] = useState<Match[] | null>(null)
 
   useEffect(() => {
     const setupAuth = async () => {
@@ -28,6 +32,29 @@ export default function Home() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       setFile(e.target.files[0])
+    }
+  }
+
+  const handleMatchRequest = async () => {
+    if (!resumeParseId) return
+    setIsMatching(true)
+    setMessage('')
+    try {
+      const res = await fetch('/api/match-jobs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resumeParseId })
+      })
+      const data = await res.json()
+      if (res.ok) {
+        setJobMatches(data.matches)
+      } else {
+        setMessage(`Error: ${data.error}`)
+      }
+    } catch (error) {
+      setMessage('Error de conexión al evaluar vacantes.')
+    } finally {
+      setIsMatching(false)
     }
   }
 
@@ -53,6 +80,7 @@ export default function Home() {
         setMessage('CV analizado con éxito.')
         if (data.structured_data) {
           setParsedData(data.structured_data)
+          if (data.resume_parse_id) setResumeParseId(data.resume_parse_id)
         }
         setFile(null)
       } else {
@@ -73,7 +101,19 @@ export default function Home() {
           <p className={styles.subtitle}>Sube tu CV en PDF y descubre las mejores vacantes remotas que hacen match con tu perfil real.</p>
         </div>
 
-        {!parsedData ? (
+        {jobMatches ? (
+          <div style={{ width: '100%', maxWidth: '800px', margin: '0 auto' }}>
+            <JobMatchesView matches={jobMatches} />
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '2rem' }}>
+              <button 
+                className={styles.uploadButton} 
+                onClick={() => { setJobMatches(null); setParsedData(null); setResumeParseId(null); setFile(null); setMessage(''); }} 
+              >
+                Subir otro CV
+              </button>
+            </div>
+          </div>
+        ) : !parsedData ? (
           <div className={styles.uploadCard}>
             <form onSubmit={handleUpload} className={styles.form}>
               <div className={styles.dropzone}>
@@ -100,14 +140,21 @@ export default function Home() {
           </div>
         ) : (
           <div style={{ width: '100%', maxWidth: '800px', margin: '0 auto' }}>
-            <ParsedResumeView data={parsedData} />
-            <button 
-              className={styles.uploadButton} 
-              onClick={() => setParsedData(null)} 
-              style={{ marginTop: '2rem' }}
-            >
-              Subir otro CV
-            </button>
+            <ParsedResumeView 
+              data={parsedData} 
+              onMatchRequest={handleMatchRequest}
+              isMatching={isMatching}
+            />
+            {message && <p className={styles.message} style={{textAlign: 'center'}}>{message}</p>}
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '1rem' }}>
+              <button 
+                className={styles.uploadButton} 
+                onClick={() => { setParsedData(null); setResumeParseId(null); setFile(null); setMessage(''); }} 
+                style={{ background: 'transparent', border: '1px solid #3b82f6', color: '#3b82f6' }}
+              >
+                Cancelar y subir otro CV
+              </button>
+            </div>
           </div>
         )}
       </main>

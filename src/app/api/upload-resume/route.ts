@@ -161,7 +161,7 @@ export async function POST(request: Request) {
     }
 
     // 6. Save the structured data into resume_parses
-    await saveParseRecord(
+    const parseId = await saveParseRecord(
       resumeData.id, 
       'gemini-3.6-flash', 
       rawText, 
@@ -173,7 +173,8 @@ export async function POST(request: Request) {
       success: true, 
       data: resumeData, 
       ai_processed: !parseError,
-      structured_data: structuredData
+      structured_data: structuredData,
+      resume_parse_id: parseId
     })
   } catch (err) {
     console.error('Unexpected error:', err)
@@ -184,7 +185,7 @@ export async function POST(request: Request) {
 // Helper to save to resume_parses
 async function saveParseRecord(resumeId: string, version: string, text: string, data: any, error: string | null) {
   const adminClient = createAdminClient()
-  const { error: insertError } = await adminClient
+  const { data: inserted, error: insertError } = await adminClient
     .from('resume_parses')
     .insert({
       resume_id: resumeId,
@@ -194,8 +195,12 @@ async function saveParseRecord(resumeId: string, version: string, text: string, 
       parse_error: error,
       parsed_at: error ? null : new Date().toISOString()
     })
+    .select('id')
+    .single()
   
   if (insertError) {
     console.error('Failed to save to resume_parses:', insertError)
+    return null
   }
+  return inserted?.id
 }

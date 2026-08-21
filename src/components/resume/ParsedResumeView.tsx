@@ -8,10 +8,12 @@ interface ParsedResumeViewProps {
     languages: { language: string; proficiency: string }[];
     experiences: { role: string; employer: string; duration_years: number; description: string }[];
     educations: { degree: string; institution: string }[];
-  }
+  };
+  onMatchRequest?: () => void;
+  isMatching?: boolean;
 }
 
-export function ParsedResumeView({ data }: ParsedResumeViewProps) {
+export function ParsedResumeView({ data, onMatchRequest, isMatching }: ParsedResumeViewProps) {
   if (!data) return null;
 
   return (
@@ -77,6 +79,33 @@ export function ParsedResumeView({ data }: ParsedResumeViewProps) {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {onMatchRequest && (
+        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '1rem' }}>
+          <button 
+            onClick={onMatchRequest} 
+            disabled={isMatching}
+            style={{
+              background: '#4ade80',
+              color: '#064e3b',
+              padding: '0.75rem 2rem',
+              borderRadius: '8px',
+              fontWeight: 600,
+              fontSize: '1.1rem',
+              border: 'none',
+              cursor: isMatching ? 'not-allowed' : 'pointer',
+              opacity: isMatching ? 0.7 : 1,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              transition: 'all 0.2s'
+            }}
+          >
+            <Sparkles size={20} />
+            {isMatching ? 'Evaluando vacantes...' : 'Buscar Vacantes Compatibles'}
+          </button>
         </div>
       )}
     </div>
