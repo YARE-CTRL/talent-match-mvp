@@ -3,11 +3,13 @@
 import { useState, useEffect } from 'react'
 import styles from './page.module.css'
 import { createClient } from '@/utils/supabase/client'
+import { ParsedResumeView } from '@/components/resume/ParsedResumeView'
 
 export default function Home() {
   const [file, setFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
   const [message, setMessage] = useState('')
+  const [parsedData, setParsedData] = useState<any>(null)
 
   useEffect(() => {
     const setupAuth = async () => {
@@ -48,7 +50,10 @@ export default function Home() {
       const data = await res.json()
       
       if (res.ok) {
-        setMessage('CV uploaded successfully! We are processing it.')
+        setMessage('CV analizado con éxito.')
+        if (data.structured_data) {
+          setParsedData(data.structured_data)
+        }
         setFile(null)
       } else {
         setMessage(`Error: ${data.error}`)
@@ -68,30 +73,43 @@ export default function Home() {
           <p className={styles.subtitle}>Sube tu CV en PDF y descubre las mejores vacantes remotas que hacen match con tu perfil real.</p>
         </div>
 
-        <div className={styles.uploadCard}>
-          <form onSubmit={handleUpload} className={styles.form}>
-            <div className={styles.dropzone}>
-              <input 
-                type="file" 
-                id="resume" 
-                accept="application/pdf"
-                onChange={handleFileChange}
-                className={styles.fileInput}
-              />
-              <label htmlFor="resume" className={styles.fileLabel}>
-                {file ? file.name : 'Arrastra tu PDF aquí o haz clic para explorar'}
-              </label>
-            </div>
+        {!parsedData ? (
+          <div className={styles.uploadCard}>
+            <form onSubmit={handleUpload} className={styles.form}>
+              <div className={styles.dropzone}>
+                <input 
+                  type="file" 
+                  id="resume" 
+                  accept="application/pdf"
+                  onChange={handleFileChange}
+                  className={styles.fileInput}
+                />
+                <label htmlFor="resume" className={styles.fileLabel}>
+                  {file ? file.name : 'Arrastra tu PDF aquí o haz clic para explorar'}
+                </label>
+              </div>
+              <button 
+                type="submit" 
+                disabled={!file || uploading}
+                className={styles.uploadButton}
+              >
+                {uploading ? 'Analizando...' : 'Analizar CV'}
+              </button>
+            </form>
+            {message && <p className={styles.message}>{message}</p>}
+          </div>
+        ) : (
+          <div style={{ width: '100%', maxWidth: '800px', margin: '0 auto' }}>
+            <ParsedResumeView data={parsedData} />
             <button 
-              type="submit" 
-              disabled={!file || uploading}
-              className={styles.uploadButton}
+              className={styles.uploadButton} 
+              onClick={() => setParsedData(null)} 
+              style={{ marginTop: '2rem' }}
             >
-              {uploading ? 'Subiendo...' : 'Analizar CV'}
+              Subir otro CV
             </button>
-          </form>
-          {message && <p className={styles.message}>{message}</p>}
-        </div>
+          </div>
+        )}
       </main>
     </div>
   )
