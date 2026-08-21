@@ -1,20 +1,27 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import styles from './page.module.css'
 import { ParsedResumeView } from '@/components/resume/ParsedResumeView'
 import { JobMatchesView, Match } from '@/components/matches/JobMatchesView'
 import { ResumeUploader } from '@/components/resume/ResumeUploader'
-import { useAnonymousAuth } from '@/utils/hooks/useAnonymousAuth'
+import { createClient } from '@/utils/supabase/client'
 
 export default function Home() {
-  useAnonymousAuth()
-
+  const [session, setSession] = useState<any>(null)
   const [message, setMessage] = useState('')
   const [parsedData, setParsedData] = useState<any>(null)
   const [resumeParseId, setResumeParseId] = useState<string | null>(null)
   const [isMatching, setIsMatching] = useState(false)
   const [jobMatches, setJobMatches] = useState<Match[] | null>(null)
+
+  useEffect(() => {
+    const supabase = createClient()
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session)
+    })
+  }, [])
 
   const handleUploadSuccess = (data: any, parseId: string) => {
     setParsedData(data)
@@ -70,7 +77,19 @@ export default function Home() {
             </div>
           </div>
         ) : !parsedData ? (
-          <ResumeUploader onUploadSuccess={handleUploadSuccess} />
+          session ? (
+            <ResumeUploader onUploadSuccess={handleUploadSuccess} />
+          ) : (
+            <div className={styles.uploadCard} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '3rem' }}>
+              <h3 style={{ color: 'white', marginBottom: '1rem', fontSize: '1.2rem' }}>Inicia sesión para comenzar</h3>
+              <p style={{ color: '#94a3b8', marginBottom: '2rem', textAlign: 'center' }}>
+                Necesitas una cuenta para guardar tu progreso y poder recibir recomendaciones de trabajo personalizadas.
+              </p>
+              <Link href="/login" className={styles.uploadButton} style={{ textDecoration: 'none' }}>
+                Ir a Iniciar Sesión
+              </Link>
+            </div>
+          )
         ) : (
           <div style={{ width: '100%', maxWidth: '800px', margin: '0 auto' }}>
             <ParsedResumeView 
