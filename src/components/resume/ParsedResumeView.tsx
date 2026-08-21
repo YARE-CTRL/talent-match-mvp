@@ -1,5 +1,7 @@
 import { Briefcase, GraduationCap, Languages, Sparkles, Code2 } from 'lucide-react'
 import styles from './ParsedResumeView.module.css'
+import { ResumeSection } from './ui/ResumeSection'
+import { TimelineItem } from './ui/TimelineItem'
 
 interface ParsedResumeViewProps {
   data: {
@@ -19,58 +21,53 @@ export function ParsedResumeView({ data, onMatchRequest, isMatching }: ParsedRes
   return (
     <div className={styles.container}>
       {data.summary && (
-        <div className={styles.card}>
-          <h3 className={styles.title}><Sparkles size={20} color="#60a5fa" /> Resumen Ejecutivo</h3>
+        <ResumeSection title="Resumen Ejecutivo" icon={<Sparkles size={20} color="#60a5fa" />}>
           <p className={styles.summary}>{data.summary}</p>
-        </div>
+        </ResumeSection>
       )}
 
       {data.skills && data.skills.length > 0 && (
-        <div className={styles.card}>
-          <h3 className={styles.title}><Code2 size={20} color="#60a5fa" /> Habilidades Destacadas</h3>
+        <ResumeSection title="Habilidades Destacadas" icon={<Code2 size={20} color="#60a5fa" />}>
           <div className={styles.badges}>
             {data.skills.map((skill, index) => (
               <span key={index} className={styles.badge}>{skill}</span>
             ))}
           </div>
-        </div>
+        </ResumeSection>
       )}
 
       {data.experiences && data.experiences.length > 0 && (
-        <div className={styles.card}>
-          <h3 className={styles.title}><Briefcase size={20} color="#60a5fa" /> Experiencia Profesional</h3>
+        <ResumeSection title="Experiencia Profesional" icon={<Briefcase size={20} color="#60a5fa" />}>
           <div className={styles.timeline}>
             {data.experiences.map((exp, index) => (
-              <div key={index} className={styles.timelineItem}>
-                <div className={styles.role}>{exp.role}</div>
-                <div className={styles.company}>
-                  {exp.employer}
-                  {exp.duration_years > 0 && <span className={styles.duration}>{exp.duration_years} años</span>}
-                </div>
-                <p className={styles.description}>{exp.description}</p>
-              </div>
+              <TimelineItem 
+                key={index} 
+                title={exp.role} 
+                subtitle={exp.employer} 
+                duration={exp.duration_years} 
+                description={exp.description} 
+              />
             ))}
           </div>
-        </div>
+        </ResumeSection>
       )}
 
       {data.educations && data.educations.length > 0 && (
-        <div className={styles.card}>
-          <h3 className={styles.title}><GraduationCap size={20} color="#60a5fa" /> Formación Académica</h3>
+        <ResumeSection title="Formación Académica" icon={<GraduationCap size={20} color="#60a5fa" />}>
           <div className={styles.timeline}>
             {data.educations.map((edu, index) => (
-              <div key={index} className={styles.timelineItem}>
-                <div className={styles.role}>{edu.degree}</div>
-                <div className={styles.company}>{edu.institution}</div>
-              </div>
+              <TimelineItem 
+                key={index} 
+                title={edu.degree} 
+                subtitle={edu.institution} 
+              />
             ))}
           </div>
-        </div>
+        </ResumeSection>
       )}
 
       {data.languages && data.languages.length > 0 && (
-        <div className={styles.card}>
-          <h3 className={styles.title}><Languages size={20} color="#60a5fa" /> Idiomas</h3>
+        <ResumeSection title="Idiomas" icon={<Languages size={20} color="#60a5fa" />}>
           <div className={styles.languageList}>
             {data.languages.map((lang, index) => (
               <div key={index} className={styles.languageItem}>
@@ -79,7 +76,7 @@ export function ParsedResumeView({ data, onMatchRequest, isMatching }: ParsedRes
               </div>
             ))}
           </div>
-        </div>
+        </ResumeSection>
       )}
 
       {onMatchRequest && (
