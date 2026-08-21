@@ -127,16 +127,32 @@ export async function POST(request: Request) {
         """
       `
 
-      const response = await ai.models.generateContent({
-        model: 'gemini-3.6-flash',
-        contents: prompt,
-        config: {
-          responseMimeType: 'application/json',
-          temperature: 0.1 // Low temperature for factual extraction
-        }
-      })
+      let responseText = '{}'
+      let retries = 3;
       
-      const responseText = response.text || '{}'
+      while (retries > 0) {
+        try {
+          const response = await ai.models.generateContent({
+            model: 'gemini-3.6-flash',
+            contents: prompt,
+            config: {
+              responseMimeType: 'application/json',
+              temperature: 0.1 
+            }
+          })
+          responseText = response.text || '{}'
+          break; // Success, exit retry loop
+        } catch (apiErr: any) {
+          if (apiErr.status === 503 && retries > 1) {
+            console.warn('Gemini 503 error, retrying in 2 seconds...')
+            await new Promise(res => setTimeout(res, 2000))
+            retries--;
+          } else {
+            throw apiErr; // Other error or out of retries
+          }
+        }
+      }
+      
       structuredData = JSON.parse(responseText)
 
     } catch (aiErr: any) {
